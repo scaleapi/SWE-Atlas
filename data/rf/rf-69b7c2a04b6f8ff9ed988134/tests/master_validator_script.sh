@@ -136,6 +136,20 @@ log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
 
+# Apply test.patch on top of the agent's (or the reference) source.
+# This task's test.patch appends `#include "tests/output-tx.c"` to src/output-tx.c, and its
+# context is the tail of the reference OutputTxShutdown. A correct refactor that ends the file
+# differently (another variable name, another statement order, extra trailing code) makes the
+# strict `git apply` fail and the trial scores 0 without running any test. Try the strict apply
+# first; only if it fails, retry with GNU patch and fuzz so the end-of-file append still lands.
+apply_test_patch() {
+    if git apply "$TEST_PATCH"; then
+        return 0
+    fi
+    log "WARNING: git apply of test.patch failed; retrying with GNU patch (fuzz 3)"
+    patch -p1 -F3 --no-backup-if-mismatch -s < "$TEST_PATCH"
+}
+
 # ---------------------------------------------------------
 # Usage / Help
 # ---------------------------------------------------------
@@ -1428,7 +1442,7 @@ run_reference_mode() {
     log "SUCCESS: Applied gold.patch"
     
     log "Applying test.patch..."
-    if ! git apply "$TEST_PATCH"; then
+    if ! apply_test_patch; then
         log "ERROR: Failed to apply test.patch"
         exit 1
     fi
@@ -1537,7 +1551,7 @@ run_agent_mode() {
     log "SUCCESS: Applied agent.patch"
     
     log "Applying test.patch..."
-    if ! git apply "$TEST_PATCH"; then
+    if ! apply_test_patch; then
         log "ERROR: Failed to apply test.patch"
         exit 1
     fi
