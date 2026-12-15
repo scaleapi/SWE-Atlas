@@ -79,8 +79,32 @@ clean_tests() {
 clean_tests
 export VERIFIER_RUN_ID="$("${PY[@]}" -c 'import secrets; print(secrets.token_hex(16))' 2>/dev/null || echo "$$-$(date +%s)")"
 "${PY[@]}" /tests/verifier_report.py prepare qa || true
+# The relay processes prepare left running; the later sweeps spare these and nothing else.
+export VERIFIER_SPARED_PROCS="$("${PY[@]}" /tests/verifier_report.py spared-procs 2>/dev/null || true)"
+# task.toml's healthcheck wrote this file in the agent's container ([environment.env] UV_CONSTRAINT
+# points at it); the healthcheck does not run in this one.
+[ -e /tmp/harbor-uv-constraints.txt ] || printf 'litellm<1.106\n' > /tmp/harbor-uv-constraints.txt
 clean_tests
 [ -z "$VERIFIER_TESTS_REMOVED" ] || echo "  WARNING: removed from /tests after stopping processes:" $VERIFIER_TESTS_REMOVED
+
+# The agent's container is the agent's: whatever goes wrong in what it hands over (the collect
+# hook's results, the files below) is scored 0 with the reason, never retried.
+collect_zero() {
+    echo "  $1"
+    "${PY[@]}" /tests/verifier_report.py fail qa "$1"
+    "${PY[@]}" /tests/verifier_report.py seal qa 1 || score_zero "the seal step failed"
+    exit 0
+}
+# The collect hook in task.toml ([[verifier.collect]]) listed which of the agent's files existed.
+if [ ! -f /logs/artifacts/agent_files.txt ] || [ -L /logs/artifacts/agent_files.txt ]; then
+    collect_zero "the collect hook's list of the agent's files did not arrive"
+fi
+while read -r FILE_STATE FILE_PATH; do
+    case "$FILE_PATH" in /logs/agent/answer.txt|/logs/agent/manifest.txt) ;; *) continue ;; esac
+    if [ "$FILE_STATE" = present ] && { [ ! -f "$FILE_PATH" ] || [ -L "$FILE_PATH" ]; }; then
+        collect_zero "$FILE_PATH existed in the agent's container but did not arrive"
+    fi
+done < /logs/artifacts/agent_files.txt
 
 "${PY[@]}" /tests/evaluate_answer.py
 rc=$?

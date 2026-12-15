@@ -986,6 +986,88 @@ def run_mutation_testing(test_files, model_patch, manifest):
 # ---------------------------------------------------------------------------
 
 
+AGENT_DIFF = "/logs/artifacts/agent.diff"
+COLLECT_STATUS = os.path.join(os.path.dirname(AGENT_DIFF), "collect.status")
+# What task.toml's [environment.healthcheck] runs in the agent's container before the agent
+# starts: every file under WORK_DIR that git does not ignore becomes the repository's one commit.
+INIT_REPOSITORY = ("find . -name .git -prune -exec rm -rf {} + && git init -q && git add -A"
+                   " && git -c user.name=agent -c user.email=work@branch commit -qm init")
+
+
+def rebuild_workspace():
+    """Bring WORK_DIR to the state the agent left it in; return why that failed, or None.
+
+    The verifier runs in a container of its own, started from the task image, where the
+    healthcheck has not run. The repository is created here the way the healthcheck
+    created it in the agent's container, and the agent's changes arrive as one diff
+    against that first commit, new files included, written by the collect hook in
+    task.toml ([[verifier.collect]]) to AGENT_DIFF with the commit's tree id next to it.
+    tests/test.sh has already scored 0 any collection whose status is not "ok". A diff
+    recorded against another tree (the agent rewrote the first commit) is applied all the
+    same. Whatever fails once the agent's diff is involved is refused (scored 0); only a
+    failure to prepare the first commit, before the diff is touched, exits 3, which
+    tests/test.sh turns into a trial with no reward. The diff is applied in a scratch
+    index first, so one that does not apply leaves the work tree alone; the work tree
+    then moves to the resulting tree. git apply refuses paths outside the work tree,
+    under .git or behind a symlink. Files git ignores are not in the diff and stay as
+    the image ships them.
+    """
+    status = ""
+    if os.path.isfile(COLLECT_STATUS) and not os.path.islink(COLLECT_STATUS):
+        status = (read_file(COLLECT_STATUS).splitlines() or [""])[0]
+    if status.startswith("failed: "):
+        return "the agent's changes could not be collected (" + _clip(status[len("failed: "):], 300) + ")"
+    if status != "ok" or os.path.islink(AGENT_DIFF) or not os.path.isfile(AGENT_DIFF):
+        return "no collected diff of the agent's changes (collect status: " + _clip(status or "none", 100) + ")"
+    def infra(why):
+        print(f"  [infra] {why}", file=sys.stderr)
+        try:
+            with open(os.environ.get("VERIFIER_REBUILD_MARK", ""), "w") as f:
+                f.write("infra")
+        except OSError:
+            pass
+        sys.exit(3)
+
+    _, err, rc = run(INIT_REPOSITORY, timeout=1800)
+    if rc != 0:
+        infra("could not create the repository's first commit: " + _clip(err.strip(), 300))
+    base_tree = run_git(["rev-parse", "HEAD^{tree}"])[0].strip()
+    if not base_tree:
+        infra("could not read the first commit's tree")
+    other_base = read_file(AGENT_DIFF + ".base").strip() != base_tree
+    if other_base:
+        print("  The collected diff was taken against another first commit than this one; applying it all the same",
+              file=sys.stderr)
+
+    index = shlex.quote(os.path.join(TMP_DIR, "rebuild.index"))
+
+    def scratch(args):
+        return run(f"GIT_INDEX_FILE={index} {vr.git_shell(args)}", timeout=1800, env=vr.git_env())
+
+    _, err, rc = scratch(["read-tree", "HEAD"])
+    if rc != 0:
+        infra("could not read the first commit's tree: " + _clip(err.strip(), 300))
+    if os.path.getsize(AGENT_DIFF):
+        _, err, rc = scratch(["apply", "--cached", "--whitespace=nowarn", AGENT_DIFF])
+        if rc != 0 and other_base:
+            return ("the collected diff was not taken against the repository's first commit and does not apply to it: "
+                    + _clip(err.strip(), 300))
+        if rc != 0:
+            return "the collected diff does not apply to the repository's first commit: " + _clip(err.strip(), 300)
+    tree, err, rc = scratch(["write-tree"])
+    if rc == 0:
+        # The index takes every file git does not ignore, so that files the first commit
+        # left out and the agent deleted go away with the move to the rebuilt tree.
+        _, err, rc = run_git(["add", "-A"], timeout=1800)
+    if rc == 0:
+        _, err, rc = run_git(["read-tree", "--reset", "-u", tree.strip()], timeout=1800)
+    if rc != 0:
+        return "could not check out the rebuilt tree: " + _clip(err.strip(), 300)
+    print(f"  Workspace rebuilt from the first commit (tree {base_tree}) and the collected diff "
+          f"({os.path.getsize(AGENT_DIFF)} bytes)", file=sys.stderr)
+    return None
+
+
 def _skip_llm_sections(reason):
     vr.print_section("RUBRICS")
     vr.print_skipped(reason)
@@ -1003,6 +1085,14 @@ def main():
         vr.print_skipped("invalid judge configuration")
         _skip_llm_sections("invalid judge configuration")
         vr.fail_early(TRACK, judge.error)
+        return
+
+    rebuild_error = rebuild_workspace()
+    if rebuild_error:
+        vr.print_section("TESTS")
+        vr.print_skipped(rebuild_error)
+        _skip_llm_sections(rebuild_error)
+        vr.fail_early(TRACK, rebuild_error)
         return
 
     # The repository is the agent's: drop hooks, filters and other config that could

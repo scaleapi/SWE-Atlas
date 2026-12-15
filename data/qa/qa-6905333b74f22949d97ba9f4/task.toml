@@ -1,4 +1,6 @@
 schema_version = "1.1"
+# What the verifier's container receives from the agent's container.
+artifacts = ["/logs/artifacts", "/logs/agent/answer.txt"]
 
 [task]
 name = "scale-ai/qa-6905333b74f22949d97ba9f4"
@@ -14,6 +16,24 @@ base_commit = "815df1e210e0a9ab4622f5c7f2d6891d7dbeddf1"
 
 [verifier]
 timeout_sec = 3600.0
+# The verifier runs in a fresh container of the task image, not in the agent's.
+environment_mode = "separate"
+
+# Runs in the agent's container once the agent phase is over and records in
+# /logs/artifacts/agent_files.txt whether the answer file exists; the grader scores 0 when the
+# list, or an answer it lists as present, did not reach the verifier's container.
+[[verifier.collect]]
+timeout_sec = 3600.0
+command = '''
+OUT=/logs/artifacts
+rm -rf "$OUT/agent_files.txt" "$OUT/agent_files.txt.part"
+mkdir -p "$OUT" || exit 1
+for f in /logs/agent/answer.txt; do
+    # A symlink is replaced by a copy of what it points to: the transfer does not follow links.
+    if [ -L "$f" ] && [ -f "$f" ]; then cp -L "$f" "$f.copy.$$" && mv -f "$f.copy.$$" "$f" || exit 1; fi
+    if [ -f "$f" ] && [ ! -L "$f" ]; then echo "present $f"; else echo "absent $f"; fi
+done > "$OUT/agent_files.txt.part" && mv -f "$OUT/agent_files.txt.part" "$OUT/agent_files.txt" || exit 1
+'''
 
 [agent]
 network_mode = "allowlist"

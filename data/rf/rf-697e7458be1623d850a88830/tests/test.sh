@@ -94,6 +94,11 @@ print(h.hexdigest())' 2>/dev/null
 clean_tests
 export VERIFIER_RUN_ID="$("${PY[@]}" -c 'import secrets; print(secrets.token_hex(16))' 2>/dev/null || echo "$$-$(date +%s)")"
 "${PY[@]}" /tests/verifier_report.py prepare rf || true
+# The relay processes prepare left running; the later sweeps spare these and nothing else.
+export VERIFIER_SPARED_PROCS="$("${PY[@]}" /tests/verifier_report.py spared-procs 2>/dev/null || true)"
+# task.toml's healthcheck wrote this file in the agent's container ([environment.env] UV_CONSTRAINT
+# points at it); the healthcheck does not run in this one.
+[ -e /tmp/harbor-uv-constraints.txt ] || printf 'litellm<1.106\n' > /tmp/harbor-uv-constraints.txt
 clean_tests
 [ -z "$VERIFIER_TESTS_REMOVED" ] || echo "  WARNING: removed from /tests after stopping processes:" $VERIFIER_TESTS_REMOVED
 TESTS_SHA="$(tests_sha)"
@@ -172,6 +177,71 @@ if ! git cat-file -e "$BASE_COMMIT^{commit}" 2>/dev/null; then
     "${PY[@]}" /tests/verifier_report.py seal rf 1
     exit 0
 fi
+
+# ── Rebuild the agent's workspace: the base commit plus the diff collected in the agent's container ──
+# This container starts from the task image and has none of the agent's changes. The collect
+# hook in task.toml ([[verifier.collect]]) wrote them, new files included, as one diff against
+# the base commit to agent.diff, and its status to collect.status: "ok" once the diff is complete,
+# "failed: <why>" when the agent left no readable repository. What the agent's container hands
+# over is the agent's: any status but "ok", a missing diff, or a diff that does not apply or
+# check out scores 0 with the reason. Only a failure of this container before the diff is
+# touched (no scratch directory, the base commit's tree unreadable) exits non-zero with no
+# reward, so harbor errors and re-runs the trial. The diff is applied in a scratch index
+# first, so one that does not apply leaves the work tree alone; the work tree then moves to the
+# resulting tree, and `git add -A; git diff --cached` below sees what it would have seen in the
+# agent's container. git apply refuses paths outside the work tree, under .git or behind a
+# symlink. Files git ignores are not in the diff and stay as the image ships them.
+COLLECT_DIR=/logs/artifacts
+AGENT_DIFF="$COLLECT_DIR/agent.diff"
+COLLECT_STATUS=""
+if [ -f "$COLLECT_DIR/collect.status" ] && [ ! -L "$COLLECT_DIR/collect.status" ]; then
+    COLLECT_STATUS="$(head -n 1 "$COLLECT_DIR/collect.status")"
+fi
+REBUILD_ERROR=""
+case "$COLLECT_STATUS" in
+    ok)
+        if [ ! -f "$AGENT_DIFF" ] || [ -L "$AGENT_DIFF" ]; then
+            REBUILD_ERROR="the collect hook reported a diff that did not arrive"
+        elif [ "$(wc -c < "$AGENT_DIFF")" -gt 2147483648 ]; then
+            REBUILD_ERROR="the collected diff is larger than 2 GiB"
+        fi
+        ;;
+    "failed: "*) REBUILD_ERROR="the agent's changes could not be collected (${COLLECT_STATUS#failed: })" ;;
+    *) REBUILD_ERROR="the agent's changes were not collected (collect status: ${COLLECT_STATUS:-none})" ;;
+esac
+if [ -z "$REBUILD_ERROR" ]; then
+    REBUILD_DIR="$(mktemp -d)" || { echo "  [infra] no scratch directory; not scoring (harbor re-runs the trial)"; exit 3; }
+    REBUILD_INDEX="$REBUILD_DIR/index"
+    if ! GIT_INDEX_FILE="$REBUILD_INDEX" git read-tree "$BASE_COMMIT"; then
+        echo "  [infra] could not read the base commit's tree; not scoring (harbor re-runs the trial)"
+        exit 3
+    fi
+    if [ -s "$AGENT_DIFF" ]; then
+        if ! REBUILD_LOG=$(GIT_INDEX_FILE="$REBUILD_INDEX" git apply --cached --whitespace=nowarn "$AGENT_DIFF" 2>&1); then
+            REBUILD_ERROR="the collected diff does not apply to the base commit"
+            printf '%s\n' "$REBUILD_LOG" | head -n 20 | sed 's/^/    /'
+        fi
+    fi
+    if [ -z "$REBUILD_ERROR" ]; then
+        # The index takes every file git does not ignore, so that files the image ships
+        # untracked and the agent deleted go away with the move to the rebuilt tree.
+        REBUILD_TREE=$(GIT_INDEX_FILE="$REBUILD_INDEX" git write-tree) && git add -A \
+            && git read-tree --reset -u "$REBUILD_TREE" || REBUILD_ERROR="could not check out the rebuilt tree"
+    fi
+fi
+if [ -n "$REBUILD_ERROR" ]; then
+    echo "  skipped ($REBUILD_ERROR)"
+    echo ""
+    echo "=== RUBRICS ==="
+    echo "  skipped ($REBUILD_ERROR)"
+    echo ""
+    echo "=== MANIFEST ==="
+    echo "  not applicable to this track"
+    "${PY[@]}" /tests/verifier_report.py fail rf "$REBUILD_ERROR"
+    "${PY[@]}" /tests/verifier_report.py seal rf 1
+    exit 0
+fi
+echo "  Workspace rebuilt from the base commit and the collected diff ($(wc -c < "$AGENT_DIFF" | tr -d ' ') bytes)"
 
 # ── go.sum lines the image build added (go mod download) belong to the base, not the patch ──
 if git diff --no-ext-diff --numstat "$BASE_COMMIT" -- go.sum | awk '$2 != 0 {d = 1} END {exit !(NR && !d)}'; then
@@ -307,6 +377,22 @@ export BASE_COMMIT="$BASE_COMMIT"
 MV_LOG="$ART_DIR/master_validator.log"
 echo "  [baseline+mutation] Running the master validator (log: artifacts/master_validator.log)..."
 export PARALLEL_TESTS=0  # baseline and mutation runs are sequential
+# The grader inputs written above; the validator runs the agent's code, which must leave them alone.
+grader_inputs_sha() {
+    "${PY[@]}" -c 'import hashlib, sys
+h = hashlib.sha256()
+for p in sys.argv[1:]:
+    try:
+        h.update(open(p, "rb").read())
+    except OSError:
+        h.update(b"<missing>")
+    h.update(b"\0")
+print(h.hexdigest())' /tmp_artifact_storage/agent.patch /tmp_artifact_storage/agent_source_only.patch \
+        /tmp_artifact_storage/agent_added.z /tmp_artifact_storage/test_files_modified.json 2>/dev/null
+}
+GRADER_INPUTS_SHA="$(grader_inputs_sha)"
+# The infra marker counts only when the validator below writes it.
+rm -rf /logs/verifier/infra_error.json
 # The validator builds and runs the agent's code, so it gets no judge credentials
 # and no run id, only the graders' interpreter.
 env ${scrub_args[@]+"${scrub_args[@]}"} VERIFIER_PYTHON="$PYTHON" bash ./master_validator_script.sh --mode agent --relax > "$MV_LOG" 2>&1
@@ -327,14 +413,6 @@ for f in agent_baseline_results.json agent_mutation_results.json agent_compariso
     cp "/tmp_artifact_storage/$f" "/logs/verifier/$f" 2>/dev/null || true
 done
 
-# A grading-mechanism infra marker (stale baked stamp, runner-internal timeout, oracle cap overrun) means this
-# trial cannot be scored correctly; exit non-zero with no reward so harbor errors and re-runs it, never a wrong score.
-if [ -s /logs/verifier/infra_error.json ]; then
-    echo "  [infra] grading hit an infrastructure error; not scoring (harbor re-runs the trial):"
-    sed 's/^/    /' /logs/verifier/infra_error.json
-    exit 3
-fi
-
 # ── Keep the runner logs: the only record of why a suite ran empty or failed ──
 for phase in baseline mutation; do
     for stream in stdout stderr; do
@@ -348,6 +426,21 @@ if [ -z "$TESTS_SHA" ] || [ "$(tests_sha)" != "$TESTS_SHA" ]; then
     exit 0
 fi
 
+# A grading-mechanism infra marker (stale baked stamp, runner-internal timeout, oracle cap overrun) means this
+# trial cannot be scored correctly; exit non-zero with no reward so harbor errors and re-runs it, never a wrong score.
+# The validator writes the marker and exits with code 3 in one step, so a marker counts only with that exit
+# code, and only after the /tests check above; any other marker was not the validator's and the trial is scored.
+if [ "$MV_EXIT" -eq 3 ] && [ -f /logs/verifier/infra_error.json ] && [ ! -L /logs/verifier/infra_error.json ] \
+        && [ -s /logs/verifier/infra_error.json ]; then
+    echo "  [infra] grading hit an infrastructure error; not scoring (harbor re-runs the trial):"
+    sed 's/^/    /' /logs/verifier/infra_error.json
+    exit 3
+fi
+if [ -e /logs/verifier/infra_error.json ] || [ -L /logs/verifier/infra_error.json ]; then
+    echo "  [infra] /logs/verifier/infra_error.json ignored: not written by the master validator's infra exit"
+    rm -rf /logs/verifier/infra_error.json
+fi
+
 # The master validator ran agent code; a workspace grader file that no longer matches /tests fails the tests gate.
 for f in run_script.sh compare_test_runs.py master_validator_script.sh; do
     if [ -L "$f" ] || ! "${PY[@]}" -c 'import sys; a, b = (open(p, "rb").read() for p in sys.argv[1:]); sys.exit(a != b)' \
@@ -355,6 +448,10 @@ for f in run_script.sh compare_test_runs.py master_validator_script.sh; do
         GRADER_FILES_CHANGED+="$f "
     fi
 done
+# So does a change to the grader inputs in /tmp_artifact_storage (the patch the rubric judge reads among them).
+if [ -z "$GRADER_INPUTS_SHA" ] || [ "$(grader_inputs_sha)" != "$GRADER_INPUTS_SHA" ]; then
+    GRADER_FILES_CHANGED+="tmp_artifact_storage "
+fi
 
 # ── Compare relevant tests → shared tests block ──
 echo "  [comparison] Every relevant test must be kept green (p2p) or added green (m2p)..."

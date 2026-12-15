@@ -13,361 +13,361 @@ email = "mohit.raghavendra@scale.com"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271ee"
-digest = "sha256:93fc85e4ffe098b320748cb733dff13e583ce6c7b1422c59f5c7ad01817bfe89"
+digest = "sha256:1b12ab6d61f1249a65c701fca2d136f3ea3a9ee8a878db0de6f307e2bb0d9ff8"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271f1"
-digest = "sha256:235ba638d7316a1cb717f620248bfca77fb43362ad0ad1995106e3575a7d9b5b"
+digest = "sha256:b8b598933b4f4770609fe9dcc39c162355473164827bf4b865182ebb67927ff0"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271f3"
-digest = "sha256:839605c362df22ff280af6e0c2bdf6a5f8d0d5731e42f999dffb8a5344707808"
+digest = "sha256:e5a8833f6d6391b3fcf06e502b755205d37ce5d904d0affabbe030357da24035"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271f5"
-digest = "sha256:2510c6b733f3a30a422a181aeb1f6861c7e14af10a41195be552226ef54f5471"
+digest = "sha256:1249e959bf41137a4a53ea3ba5233789872ab612bd54b84f4c598336225a0946"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271f6"
-digest = "sha256:94028f318f44aa77b20babb560f8d3df03d16c2e99c0d61d49deb6cfdff3a66f"
+digest = "sha256:d5eac3c9a650443831cd462c1dcd226753432e999a09f020c4fe563dfb89cddb"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271f8"
-digest = "sha256:51a32c547e8df2c956e9e15cfb8bfa30978dadeb793b01a146c673795674cb9b"
+digest = "sha256:23786cead4c5fa87e691445499a74b9dd6bea352847a22c69d11315e547a574c"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271f9"
-digest = "sha256:4945e8cbc9e99ac9943f973b9b520323758e8fe568082360c2e60c10e03b08c0"
+digest = "sha256:a46f1e77b11eda0bc05db616d29228feca2d2a3a8b3977b328f996cf5cbfa2cd"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271fa"
-digest = "sha256:c8d5d3e892aa33381a31c040c7100a1f8dcc4db6070aa3de397c6839595f37fe"
+digest = "sha256:0f80b407118cfdd7b5a877459b2f40676986dd7305875f71d6271c50b37da7ef"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271fe"
-digest = "sha256:46ad5dbaef6645c942796ab8f02f804977b164e2b3b252da0f66983655046800"
+digest = "sha256:7565ff1e19a062d1537eb5c840926932db645a4fff882ef67dda71dfaab885c6"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad271ff"
-digest = "sha256:1356f13c1f18408b84ee19ff6eb7cb3d35aa8ba857ad9baa6dee7b10912d30d6"
+digest = "sha256:8b5f7c068524e2ea35f06784dcd4816823843bfda86384ad5ea615825b58b631"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27201"
-digest = "sha256:295e652bb1241c5868574e52568247d3aa68db9a79b2b126e613469915b26d14"
+digest = "sha256:d5a6e97461936b281e3065c403f49b8052dfde4c60d32c2ac99413a57d8ac7ab"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27202"
-digest = "sha256:8b83832b09a2af81692069659704fdf3146827797fba8c02751335ac760b6266"
+digest = "sha256:2836674466acf03d7a7e385529e140dd2a9e032e2ab70fa5337ea4f9c298f661"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27205"
-digest = "sha256:2d06d39dca841dd38334aede17127247515ddabf34dcacdf9d4cd644250bc9b5"
+digest = "sha256:bce16b4cdf6dae4571afc4c1ad20a79f869b3b6e7a865abdbaa68c365e2034eb"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27207"
-digest = "sha256:e0a2eaee47419b97d8886ef467cff714780c3792009275e2e87e5d9e57004a8b"
+digest = "sha256:04d8980bbba7a63cc2c253b883f834b87079870913056b75558cba32e01b549d"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27208"
-digest = "sha256:f7d1b6f3be64d3f5e91d2afc5f3304c69a1e92b3b9557a75cf5f5f0411da34c9"
+digest = "sha256:05e335567d51ee74d36f1a87663cdf8c706b4e3fbeeccd2325cfd251cc8d18a3"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27209"
-digest = "sha256:0f56340103ba570a382af1f9f6061fb361eace472e98ff332b4dbf79ef379e4c"
+digest = "sha256:6bbdd9a1c4257a845fea4ad77cb137234983c3cbd1467215b8b7d07849c8c282"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2720a"
-digest = "sha256:5fba1d9eac9aa3981c7ce0062af23e8d4e26a600298f7375c411120e5e4a74a5"
+digest = "sha256:be0130d5816836f7e32a3699a2db10bf7e134e95163cc8d0c6858c0336bf5092"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2720c"
-digest = "sha256:cb83e79e92e5b4a058ad2906b1f4d07fbdca0824f9f61188a15d441ff7048275"
+digest = "sha256:44ea41830fa655248e371e27d96d26fc2c3bb83c72f614310e76b95218f638ff"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27210"
-digest = "sha256:0254b375d5fcb37c5f07b37c51c703af19aeeddef557aebfdac6f0fc422abde4"
+digest = "sha256:7e251b9f4cd318011c0d16e3c6b0e4bef61b69266159ec253a5e409779a8b229"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27211"
-digest = "sha256:643a458260038c3361aff905f21c2df4104e3dd0d84d7eb1879c89d00a23f08f"
+digest = "sha256:02081c7ec177033290e13bc91f8f549a1ce8ba4859049224bc47c03c92e4530d"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27213"
-digest = "sha256:d8276234646398892a74a839c77b3f457f21017b23e32d83a49f0868d1def813"
+digest = "sha256:a68641d681e46009094f7e7be059c31898060d96b7c31e6f8dd26025132d38bd"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27214"
-digest = "sha256:6a4f838fe1b262dd2232292857e2955b56c5b0ef1f80a7285c962501ea73b778"
+digest = "sha256:5881c763b840053104349909a3a669867a6996226a1dcce61e638ccc7f320098"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27215"
-digest = "sha256:c29d8afd5938504c1c2db1a3920228a61cc742626216296fc5b7a9df6ec459f3"
+digest = "sha256:ef06023afbd7e7dbaa26b7f485374885f33dd8603156396e2cb745f94d3755c3"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27216"
-digest = "sha256:f45ea42b51fdf94a2d7dfc0b4f9a5bc3f7935292f5f72303527cd04632a36ca7"
+digest = "sha256:dfb808c8087d5e4f009a4910338c574f3a7564fef125d09886c8956fb129d9a0"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27217"
-digest = "sha256:b5b7cb04a586420d73874667128a16d9e0e12aed4dd39c8ee798e2d81b509768"
+digest = "sha256:1fc866b1feee19a1ffcccc0a9641f856a49364bfb112874a84882ffbfbbf8f02"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2721a"
-digest = "sha256:d89ea1ad4464212d5040ed12814dfcbe8823da40bf6b00d0dec4f3ad55d68c22"
+digest = "sha256:ac1355ac46404277214807c3271b285f51d17bcdf959842987947e30b04b397e"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2721b"
-digest = "sha256:985d068487c713f93c9a03496c11172bccb99aed5a7a2999c12a2174bc1c2492"
+digest = "sha256:74e6ed1609c886dc31d878722f3ffa86f2921a947cff10e69dcaf4d35801a4b8"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2721c"
-digest = "sha256:75ed1b08349841c27d79294d5dbbd05bef4fcee73f066329c6c23d1cdd3c5d1e"
+digest = "sha256:f30ddce2585e377a3c1984bc2be1223ac9f77371f7b63e00d70e074d10edaed4"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2721d"
-digest = "sha256:45a94e88b219e986fd6bc10dfa5a30d156377bf3d7e657e9acc74183f23ac0e0"
+digest = "sha256:5769b9cdc8de872e6429d73b2075355adc2eba0987a3fe10a4e96639faf358b9"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2721f"
-digest = "sha256:ab3a82bf8252f7824c5cec6f920f94fb2b9e5f4321b89d57f2e3b0071b7c1c8b"
+digest = "sha256:93de8a4a1732926618bf7cc30f2c93f9f9bb33d62628aedff660be3e5c65ed3f"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27223"
-digest = "sha256:57757044ab3251b428be634c10f9ce1225646a2bc958681d6a5fb69ba04c832d"
+digest = "sha256:aea4670974825451e290fcb5f020657f7ab1b74c15c5bb8bca3b413fef1a8af3"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27224"
-digest = "sha256:bd83685ba75cdfc1f36e344c2078ac2e8e4a0bf3bd36b3ef56f0ec07a0ee8e19"
+digest = "sha256:cc07b16673beeedb71baa208e16d9db8a11379ae5651bf1f59311131f1485e73"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27226"
-digest = "sha256:a9a647e0a1121fa3ad1631b1a50701a1fa7ba23816284ab768fbc93f8a644d4b"
+digest = "sha256:726c78afc50d22488a34df19d42cd7eafa7c9086f97ae133ff9ab2cad623a751"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27229"
-digest = "sha256:76a580d9c4d7240790f3a0cc1f005ea27f1c443571f7d4687a31aa80f58bf915"
+digest = "sha256:e94dd2d2be69d65485b0e3fb82bd757980d830d00204d137fb72ab447ac4b417"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2722c"
-digest = "sha256:3a02423e1046ab05457dbba373e356939170929b07aceaf5bb51996802a07b8a"
+digest = "sha256:e00606e63a61c279b7bbd6ef2a854430c2df2a05f6026bc60ab165c2b9fe3b95"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2722e"
-digest = "sha256:f6d1890b87de9aba35afa0a77cee776037b20495cc182d7cce7e534c4b54e8ad"
+digest = "sha256:2eef7be4c326ebf1281b4ff2ba9dee183d236c46d59f9f49390be10deccfb208"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27231"
-digest = "sha256:ffa7e48ddbe3e4783574ede1cda4994a3c5cb10a7b76403f8c15492e3d40bd6e"
+digest = "sha256:5376599180ea99bdca052f9ac8582f8a94e68ef03ed8b57d1ca42cffab82ce3e"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27239"
-digest = "sha256:f2e75b893f99e6e725bf09127ea1d4d3ba0532077d85d3767b9bbef59a075a2a"
+digest = "sha256:3fdf3a6f8a951ad17cd011749a1631b7b9b2cf62eb14cc3a6244445ebcdd3ee9"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2723a"
-digest = "sha256:62da3103b4fdbac0a97a30597f8563e972e15cbd507ec3eae98bc158afde668f"
+digest = "sha256:84f97abe41d88e68583061f35df7bae01c3b8e3844ca2473e0371014004507b7"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2723b"
-digest = "sha256:6d666ea498eeee7393f6e6e7b079e438e1bc8499039cdd54579ec24a159e94bc"
+digest = "sha256:ef00c5122b977624e290075c1bbd6453f43ff2792d8053820c570d8170894d58"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2723c"
-digest = "sha256:2173a33c4ca4ca14cc99caeee2fd4e39c40ba0034fb8ff0b889c8038c09c3a25"
+digest = "sha256:4a105210e6f35e371a477c048f89707f41b21085a45396c33bed14a30a5475bc"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2723e"
-digest = "sha256:7fc8f001ae08645e5b35f9052d9b177b813f86587bfad88a4291fb663971d83e"
+digest = "sha256:2032a06e49eac1ae81515687b7b2d7cd6d9c51e21a0550657caa0ea8a0d07d32"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2723f"
-digest = "sha256:52eac30023b4e29858da514b1e56d1cea1a934d504747e5550ae9a520edfcf57"
+digest = "sha256:ba3b86f25e0fd6fa6fb2a316f21b1af7dc9cdccf5d62e267e1ff562e4260b8b8"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27242"
-digest = "sha256:c17d8cb6cc92cbd1cc622208177763fc33d3200e8ba542e3d52bbdaf68341b4d"
+digest = "sha256:bedafb2d8d0fa518b03f47927817849ed27f06498bfbe4e8a224ac02a08aa6b4"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27243"
-digest = "sha256:46ada92c56edae40ab762544c927430559c173b8b8c1032ef079c1041aeafe6f"
+digest = "sha256:e521f2e29b3066a2617bdae242c240616ff53e6f74e11baf6230f7829bb4e7a4"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27244"
-digest = "sha256:e11920e7b54743e79cda4b7aabdf15abec380db88f89ce51cd267d65fa7f6f6c"
+digest = "sha256:3bf81d16d977793ebb73d81d7a24f803523ac992bed2e91c403cb40db8b122a2"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27245"
-digest = "sha256:2a7c6e91047303cd629b07279b13b6990f2fe4a8f27902f4708e302dfb9fdc1b"
+digest = "sha256:6ce7ae29d64df2d78f041c0a8f7393f71ab10669738ecec599741cf7675306f2"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27247"
-digest = "sha256:f7d94c8de97f0cc976ce3fdf9403bb7712248d0f05cc0adfd2d0b8f821068bf1"
+digest = "sha256:21331fa90957f3073b3bf78a6996e0bf80f31b65afa4d9cfe1f57e31002f0001"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27248"
-digest = "sha256:634370a249ef1b694eb0f7ee5520a7bedda885debd58bc62b1d078e6ee15e584"
+digest = "sha256:ed0fb66e113d1b0134126260c1d4dd76dce42445f1f4a9e72b9a8b229f96beea"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2724b"
-digest = "sha256:395ac0b2b10807f0b6189e0a2fb2f37320a32f49fdae327407fe426d8a879e8a"
+digest = "sha256:a838193b3f1faec6ea5d8107d514b2cd1dc29e433546f9b6973f2475d2fa3f75"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2724c"
-digest = "sha256:4f5d577314ba1c4554508bde1efd9b0e7cd705f9f419922895ccfa03632214b6"
+digest = "sha256:63b96bcce149a8e4bd1474516800e906fc2037a6f279d5a4efc783f76b9bef3d"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2724d"
-digest = "sha256:b1d9f39cff1521201052e8ecdb35cad1c982e74ad79160da27eeb90bf0cfd324"
+digest = "sha256:1468d8a4a126ccc8447042278b7e34aa9f30d89e6278eee8253fb835699fa35d"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2724e"
-digest = "sha256:0ff54831b9e4b5532822afad01f07a44a68bfcd2c4cb39c5d294b844c337cd12"
+digest = "sha256:d0808d4fcd6600d78735ef9fb165255047515078fdc7454c72a62111f41a68d2"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2724f"
-digest = "sha256:d1e47f037ee5094475a6eb5faa14693137608fc302d1074a3d103a589c746fec"
+digest = "sha256:bb422eb2c2155e967d76ee30fcb88e280ba59a6f2b2e52cb1b10a226a3d16ade"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27250"
-digest = "sha256:ea58433eeed94928d4e3a1305cb4be8e41e7ea0231c895147198777f67529404"
+digest = "sha256:2187a4869535b6e4f3926e60d9f1806dcfc62fa96eebaaef6074e458c02626ee"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27252"
-digest = "sha256:d24dbd3b62286c6376a9d811aec73ecc24b40b5307277fd172d3e40d2d9d6021"
+digest = "sha256:07c418d65c15caca0a05238c3887e0e01e6b9ccda4970cfa73cb763b59a44fca"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27253"
-digest = "sha256:5a5705227e209fe11b0b465ca8cd52e7ed9a803786d32cdadccca68e2af995f4"
+digest = "sha256:a1153e3e9f4e0feb906f048bd3200cceaa44ffff7869aad6ea36aa4afa91c86b"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27254"
-digest = "sha256:f7b598ca4a80ccbbf2587d38fa7c44958c22b1ba460e9ca68ea54a974c21d3f2"
+digest = "sha256:93b7130c8aced15c6762627999ec755a98c37576063688fef6c112ee6e31da78"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27255"
-digest = "sha256:d14a9ad81b180dfe185bd19d0cd5269168f330ef944cb9c5b3e49b767c4b3895"
+digest = "sha256:f220a5453ee52972fbcc126b460afdb31b3e6342c82f3a241340601d629405d7"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27256"
-digest = "sha256:f81385822205a037b06dc13ee5c51c12f6863a6cb2848180a891bcb7fa3f64e2"
+digest = "sha256:424629a2db43ea23283da1072cfa04c56e8d5f6dbd703bcecf23b4b738b71d14"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27257"
-digest = "sha256:010ee39ce6e835859088a51ef9c22d6114331adc674c6e236cb203b4016949d5"
+digest = "sha256:51d78227a1cd4df4a94b075a491504e87a156df0884106b75641c1e020b1e615"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27258"
-digest = "sha256:e957976f38b93ec9a91aaab08948725b53789ee87c8b5765549abf74ee58cf3f"
+digest = "sha256:4e6f2834ff7f4932b42836711fbbf3c1e4e4b53f71c23765ad01986ba4d054c5"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2725a"
-digest = "sha256:1234ebe7e3c29c1a1ac5de6f80f84d575441a4ed79abe37abb825119c5d0d622"
+digest = "sha256:916be2a298e2d6a0433d337f280cbf2f64e8025e90e0047e43d07ddce0e190ed"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2725c"
-digest = "sha256:d904581a5fe8c24ac2b12ee00afa3a83c848c05da6b2c28eab84e5b36d9e9bdb"
+digest = "sha256:254ab10a42c133d2bd257c6ac42086f37ad1c3638d41c7de25d9d305f824ea17"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2725e"
-digest = "sha256:e29204f687a2a19bcb219d3b9e61768dfe30cd854687a1db810411ee8bff99c6"
+digest = "sha256:fb35491e5eed7a151acd9bcd51f8ef2b78fdff4620cc744b97df2169d5e3f362"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27260"
-digest = "sha256:e9bff460b9e097b91b7bb251e79b1824157d179c9f2d5e6042e1affe21453aee"
+digest = "sha256:51e6fe75d914070d076f301f7f9a82832118f8b304a9a37a5d98b006d22a69d9"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27262"
-digest = "sha256:8e3292806afbf56081e1c3d0fa14cabf3575fb1e62f772d527525cb7e143de6a"
+digest = "sha256:6badbc75b57a7d26e08aa9f29f11d77821b3bf199c93768c9f26ac7aabe85e66"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27264"
-digest = "sha256:cb575b2c73f27dfaabee1b42f7a759d2b935322d1ab021e540f583201ce26f6b"
+digest = "sha256:87e91683e216cd28da4e8eb2bd6c588832de57e261099c59fa933e7c0a1e2118"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27265"
-digest = "sha256:513880af03a84cff07adf773c598dd538e19fbce4732fab9ea99606a992d31cb"
+digest = "sha256:d2edaa1526422e1ce9ba7dc392cf42146170c6799e0c7826fb9707dde0b26045"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27266"
-digest = "sha256:da96ef5d7c43ed09f8a746837bd79e6796f7ca48245a1e9abaa651caa62dcf64"
+digest = "sha256:9edb1e83263334ff349662b84e88a57684b52bf2a2b129619c0497d29eff7dcc"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27267"
-digest = "sha256:0ebe22d983e8a08a00e930082ce97fee94840144d569f087dbd9296c9db3313a"
+digest = "sha256:c260264732215e7aed0798587521d1727649e6b1442506632f22fc584df64b36"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27268"
-digest = "sha256:4dd9fedaafd2913384185a0f4f7b2536628a9d8611bc903d7d39a8d7362173f1"
+digest = "sha256:d0caf7f9609179dc694c9f832a18d2fe4f614d1e7d22655a9578d73eee6d946c"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2726a"
-digest = "sha256:a528a8d7b7509990f69c1b6b6efadc0fccc706233cb63efea556ffa4045cec3e"
+digest = "sha256:d5cee4a2f35a851f892a9e71822ab7d6aca3f189164b9979d0de0767671d3180"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2726d"
-digest = "sha256:b53dbed0e97be7db7599524ffe834704b2ad8f760a801f1c86de21e984ff3280"
+digest = "sha256:5f747f59520987958345aca863a279a7e09e2a2980040477917e0b449a6f50c1"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2726e"
-digest = "sha256:59bb8d908295cf335909af21cb83f502d0c03a810af0c8941cc0a3befb041820"
+digest = "sha256:6f69a8c74e41adff4f09fbc1b85a48528398588759486f71b80abb02d82701bf"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27271"
-digest = "sha256:8a2699afd6ec91cfdfcc8022c00137c0da4b6a6d9b747287b7725c57e63f66a6"
+digest = "sha256:afd73228b50c76550f2da26d3880a77dc327701d90c96d3db60df3c21cc50ff9"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27272"
-digest = "sha256:68fb12e7e98297fe215d29a5f8d0741d05230cdacd874049f28a1b4574dfc20d"
+digest = "sha256:c7827928b4cb50986a6f984b7133cde807f3ef1e1bfe1dceebb326128a0c1f6d"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27273"
-digest = "sha256:7e956745be9c575f5f42e641b5800f7496cc131ff6007522ef8ff9868d1ea030"
+digest = "sha256:d68a9e0d9c37be17ebb26ad2cdffa85b0861cd159edf690922ac07abae9af0d7"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27274"
-digest = "sha256:c043494ea1e5f43ba7a0698d80afb07f69828503971820768c81b8d117ee689a"
+digest = "sha256:a2086da2074c17bdaba377bc0908b5dfcc459a4c5eff4e0b336b2ba2daf49822"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27275"
-digest = "sha256:d4bb8a81a202531bd5ff4e6a350980cfa882096ad1e3f2b7db4f7810432138d7"
+digest = "sha256:30933df4d3a1f92ae161aa50d3a44c22b0a735e5c0f201992aa8022a4db1907a"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27276"
-digest = "sha256:93cf95b57594b932eeb3c1e257e47e362552eb5cf420f9013b7fc7a8d360d632"
+digest = "sha256:463fb7c0be0dc7b48e8f93da4c270eddc118a949a15d7820e18569bdedbd41c7"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27277"
-digest = "sha256:2d66d1fb8b1188a989f195ea1ce15932efe02bd9938f53f31f2360b46fff3a42"
+digest = "sha256:eb7e34d9ab7ebd2a88a2a6f716ab3d1ffdaba829e1059b34a8036a9a96523e46"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27279"
-digest = "sha256:82fe53ca207dbece602847def19173e22ea9db0263358989a92864b0229798d7"
+digest = "sha256:93d044f5d9f03bc5fb0f59a7c68930e028b6d99e9cc2f50ce8e5d397866e78a2"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2727a"
-digest = "sha256:69f12e7714d3e8db4c8181f8eeb5c9cf8f55842c8735ceeaf251c386b1cfb8c5"
+digest = "sha256:b24954341208b5b2c8cb7b760a8bbbe69f2f9efcd28fa2cc1ed2713b92cb341a"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2727c"
-digest = "sha256:e9687af94e48b602827080c7da608fd3543ac815d6e8f0d02d230acb8c3a0a9e"
+digest = "sha256:79d5cdd9129e8e85ccea082c8f8b8474d8e6921c877c55cc06f0ebd92899dfa0"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2727d"
-digest = "sha256:5368342a6d011110ef182137373554cd0e6d654665fc233d5c27f20cd9b477a3"
+digest = "sha256:e530d45a96ea8e82b755564a78a3d7ba0d9aaf962b2d4eaabc0fa1a57b69bb11"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2727e"
-digest = "sha256:0af0158d06a748fc81f9c5c5bd4f03e7e5fb60cf38a65fbfca3242055e9c22ba"
+digest = "sha256:106e81d115e2234c99c8f207c6e217239f2ae704fcfb074c9d13a1ba1eb3f101"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27280"
-digest = "sha256:722610ae35556b90c5de3df3e4412fdc25913be450a6e0b1a6e94bf3e3be4609"
+digest = "sha256:63648b6dcb50a2c7cb640d430ddfaea60bbe295e45200bb516b15524c404233c"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27281"
-digest = "sha256:ec9685603c8f3ae0130fbb4d6c2e5dff4fd9ee70dac07a54c5f3ce520311a480"
+digest = "sha256:241de92ac762ff93c86e8ee3aa17979a7c7aad1217dae82697ff3114ebdb094f"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27283"
-digest = "sha256:ebd0492b21b04e606263701583c76ef5bc5c7646b331aee64afaac1d8f908e9c"
+digest = "sha256:9505f38fb1a8d7c15962a7c51b2f4ef0823b599b379fe39af0624f741a3b6d32"
 
