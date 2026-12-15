@@ -36,8 +36,8 @@ run.sh                   the entry point: ./run.sh <config.yaml> [qa|rf|tw] [har
 
 ## 1. Install
 
-[uv](https://docs.astral.sh/uv/getting-started/installation/), harbor 0.24.0 or 0.25.0 with its
-Modal extra, and a [Modal](https://modal.com/) account:
+[uv](https://docs.astral.sh/uv/getting-started/installation/), harbor 0.24.0 or later (tested with
+0.24.0 and 0.25.0) with its Modal extra, and a [Modal](https://modal.com/) account:
 
 ```bash
 uv tool install 'harbor[modal]==0.25.0'
@@ -87,6 +87,17 @@ with (harness, version, reasoning effort, web tools off, 3 attempts per task):
 - **Network.** The agent runs under an allowlist, so its model API hostname (no `https://`, no
   path) must be in `extra_allowed_hosts`; through a proxy, put the proxy's hostname there. Use a
   key that serves only the model under evaluation.
+- **Grading.** The verifier runs in its own container, a fresh copy of the task image, after the
+  agent's container has stopped. What crosses over is `/logs/artifacts` and: for Codebase QnA the
+  answer file (`/logs/agent/answer.txt`); for Refactoring the diff of the repository against the
+  task's base commit, new files included; for Test Writing the same diff against the repository's
+  first commit, so committed and uncommitted work count alike, plus `/logs/agent/manifest.txt`. The
+  repository is rebuilt from that diff, so empty directories and file metadata other than the
+  executable bit are not kept, and line endings follow the repository's `.gitattributes`. Anything
+  else the agent leaves is not graded: files git ignores, the contents of git repositories nested
+  inside the repository, and packages or tools installed outside it. Work that does not reach the
+  verifier intact, or a workspace with no readable repository, scores 0. This needs harbor 0.24.0 or
+  later.
 - **Web tools.** Keep them off: `disallowed_tools: WebSearch,WebFetch` for claude-code,
   `web_search: disabled` for codex.
 - **Your own model or agent.** Copy the closest config (`cp configs/claude-opus-5-5.yaml
