@@ -89,12 +89,61 @@ print(h.hexdigest())' 2>/dev/null
 clean_tests
 export VERIFIER_RUN_ID="$("${PY[@]}" -c 'import secrets; print(secrets.token_hex(16))' 2>/dev/null || echo "$$-$(date +%s)")"
 "${PY[@]}" /tests/verifier_report.py prepare tw || true
+# The relay processes prepare left running; the later sweeps spare these and nothing else.
+export VERIFIER_SPARED_PROCS="$("${PY[@]}" /tests/verifier_report.py spared-procs 2>/dev/null || true)"
+# task.toml's healthcheck wrote this file in the agent's container ([environment.env] UV_CONSTRAINT
+# points at it); the healthcheck does not run in this one.
+[ -e /tmp/harbor-uv-constraints.txt ] || printf 'litellm<1.106\n' > /tmp/harbor-uv-constraints.txt
 clean_tests
 [ -z "$VERIFIER_TESTS_REMOVED" ] || echo "  WARNING: removed from /tests after stopping processes:" $VERIFIER_TESTS_REMOVED
 TESTS_SHA="$(tests_sha)"
 
+# The agent's container is the agent's: whatever goes wrong in what it hands over (the collect
+# hook's results, the files below) is scored 0 with the reason, never retried.
+collect_zero() {
+    echo "  $1"
+    "${PY[@]}" /tests/verifier_report.py fail tw "$1"
+    "${PY[@]}" /tests/verifier_report.py seal tw 1 || score_zero "the seal step failed"
+    exit 0
+}
+# The collect hook in task.toml ([[verifier.collect]]) listed which of the agent's files existed.
+if [ ! -f /logs/artifacts/agent_files.txt ] || [ -L /logs/artifacts/agent_files.txt ]; then
+    collect_zero "the collect hook's list of the agent's files did not arrive"
+fi
+while read -r FILE_STATE FILE_PATH; do
+    case "$FILE_PATH" in /logs/agent/answer.txt|/logs/agent/manifest.txt) ;; *) continue ;; esac
+    if [ "$FILE_STATE" = present ] && { [ ! -f "$FILE_PATH" ] || [ -L "$FILE_PATH" ]; }; then
+        collect_zero "$FILE_PATH existed in the agent's container but did not arrive"
+    fi
+done < /logs/artifacts/agent_files.txt
+# The collect hook leaves its status next to the diff: "ok" once the diff is complete; anything
+# else ("failed: <why>", "started" from a hook that did not finish, or no status) scores 0.
+COLLECT_STATUS=""
+if [ -f /logs/artifacts/collect.status ] && [ ! -L /logs/artifacts/collect.status ]; then
+    COLLECT_STATUS="$(head -n 1 /logs/artifacts/collect.status)"
+fi
+case "$COLLECT_STATUS" in
+    ok) ;;
+    "failed: "*) collect_zero "the agent's changes could not be collected (${COLLECT_STATUS#failed: })" ;;
+    *) collect_zero "the agent's changes were not collected (collect status: ${COLLECT_STATUS:-none})" ;;
+esac
+if [ ! -f /logs/artifacts/agent.diff ] || [ -L /logs/artifacts/agent.diff ]; then
+    collect_zero "the collect hook reported a diff that did not arrive"
+fi
+if [ "$(wc -c < /logs/artifacts/agent.diff)" -gt 2147483648 ]; then
+    collect_zero "the collected diff is larger than 2 GiB"
+fi
+# evaluate_tests.py writes "infra" here if it cannot prepare the first commit, before any agent code runs.
+export VERIFIER_REBUILD_MARK="$(mktemp)"
+
 "${PY[@]}" /tests/evaluate_tests.py
 rc=$?
+# evaluate_tests.py exits 3 and marks it only when this container could not prepare the first
+# commit, before any of the agent's changes are applied (it prints why); that is not a score.
+if [ "$rc" -eq 3 ] && [ "$(cat "$VERIFIER_REBUILD_MARK" 2>/dev/null)" = infra ]; then
+    echo "  [infra] the repository could not be prepared in this container; not scoring (harbor re-runs the trial)"
+    exit 3
+fi
 
 # A file in /tests that changed after the cleanup means the graders above may not be ours.
 if [ -z "$TESTS_SHA" ] || [ "$(tests_sha)" != "$TESTS_SHA" ]; then

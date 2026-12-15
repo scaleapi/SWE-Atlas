@@ -511,8 +511,11 @@ def fail_early(track, error, rubrics=None, tests=None, manifest=None, details=No
 #                     its keepalive and harbor's LiteLLM relay excepted), empty /logs/verifier, record
 #                     what was found, with the files test.sh removed from /tests
 #                     ($VERIFIER_TESTS_REMOVED), in /logs/verifier/integrity.json
-#   stop-agent-code   stop every process outside this verifier's ancestry, as
-#                     prepare does, and record it in integrity.json
+#   spared-procs      print the relay processes prepare left running, as pid:starttime;
+#                     test.sh exports that line as $VERIFIER_SPARED_PROCS
+#   stop-agent-code   stop every process outside this verifier's ancestry except PID 1,
+#                     its keepalive and the processes in $VERIFIER_SPARED_PROCS, whatever
+#                     their command line, and record it in integrity.json
 #   harden-git <dir>  rewrite <dir>/.git/config keeping only harmless sections,
 #                     remove hooks and info/attributes
 #   seal <track> <rc> stop anything started during grading, then keep the
@@ -522,6 +525,7 @@ def fail_early(track, error, rubrics=None, tests=None, manifest=None, details=No
 
 RUN_ID_VAR = "VERIFIER_RUN_ID"
 TESTS_REMOVED_VAR = "VERIFIER_TESTS_REMOVED"
+SPARED_PROCS_VAR = "VERIFIER_SPARED_PROCS"
 INTEGRITY_FILE = VERIFIER_DIR + "/integrity.json"
 SECRET_PREFIXES = ("JUDGE_", "OPENAI_", "EVAL_", "ANTHROPIC_", "VERIFIER_")
 GIT_SAFE_HOME_VAR = "GIT_SAFE_HOME"
@@ -565,6 +569,11 @@ LATE_KEEPALIVE_ARGV = (["sleep", "infinity"], ["sh", "-c", "sleep infinity"])
 # harbor starts `python3 /tmp/_harbor_litellm_relay_<port>.py` in the sandbox and points
 # JUDGE_BASE_URL at it, so stopping it leaves the judge unreachable. A process is the
 # relay when its interpreter is python and one of its arguments is that script path.
+# The command line decides only in prepare, which in a verifier container of its own
+# runs before any of the agent's code does. test.sh exports the processes prepare
+# spared as "pid:starttime" in VERIFIER_SPARED_PROCS and every later sweep spares
+# exactly those: a process started during grading is stopped whatever it calls itself.
+# The list lives in test.sh's environment, not in a file the agent's code could rewrite.
 RELAY_SCRIPT_PREFIX = "/tmp/_harbor_litellm_relay_"
 RELAY_SCRIPT_SUFFIX = ".py"
 INIT_CHAIN_MAX_DELAY_SEC = 3
@@ -796,10 +805,22 @@ def _alive(pid, info):
         return False
 
 
-def stop_foreign_processes():
+def _spared_procs():
+    """The (pid, starttime) pairs in $VERIFIER_SPARED_PROCS."""
+    pairs = set()
+    for item in os.environ.get(SPARED_PROCS_VAR, "").split():
+        pid, _, start = item.partition(":")
+        if pid.isdigit() and start.isdigit():
+            pairs.add((int(pid), int(start)))
+    return pairs
+
+
+def stop_foreign_processes(at_prepare=False):
     """SIGKILL every process that is not this verifier's ancestry, the container's init
     chain or harbor's LiteLLM relay.
 
+    At prepare the relay is recognised by its command line. Any other sweep spares only
+    the processes prepare spared, by pid and start time ($VERIFIER_SPARED_PROCS).
     Each one is first stopped with SIGSTOP and /proc is scanned again until a pass
     finds no new process (at most STOP_SCAN_PASSES), so none can fork its way out;
     then all of them are killed. Kernel threads (PF_KTHREAD) and zombies with no live
@@ -812,11 +833,13 @@ def stop_foreign_processes():
     while pid in procs and pid not in keep:
         keep.add(pid)
         pid = procs[pid]["ppid"]
+    known = None if at_prepare else _spared_procs()
     targets, seen, stopped, failed, spared = {}, set(), [], [], {}
     for _ in range(STOP_SCAN_PASSES):
         for p, info in procs.items():
-            if p not in keep and _is_harbor_relay(info):
-                spared[(p, info["starttime"])] = _describe(p, info)
+            ident = (p, info["starttime"])
+            if p not in keep and (_is_harbor_relay(info) if known is None else ident in known):
+                spared[ident] = _describe(p, info)
         new = {p: info for p, info in procs.items()
                if p not in keep and (p, info["starttime"]) not in seen
                and (p, info["starttime"]) not in spared
@@ -850,7 +873,8 @@ def stop_foreign_processes():
         time.sleep(0.05)
     survivors = [_describe(p, targets[p]) for p in targets
                  if p in now and _alive(p, now[p]) and _describe(p, targets[p]) not in failed]
-    return {"stopped": stopped, "not_stopped": failed + survivors, "spared": sorted(spared.values())}
+    return {"stopped": stopped, "not_stopped": failed + survivors, "spared": sorted(spared.values()),
+            "spared_procs": sorted("%d:%d" % ident for ident in spared)}
 
 
 def _open_output_inodes():
@@ -917,10 +941,12 @@ def _update_integrity(fields):
 def prepare(track):
     """Before grading: stop leftover processes, empty /logs/verifier, print INTEGRITY."""
     out("=== INTEGRITY ===")
-    procs = stop_foreign_processes()
+    procs = stop_foreign_processes(at_prepare=True)
     cleared = clear_verifier_dir()
     tests_removed = os.environ.get(TESTS_REMOVED_VAR, "").split()
-    record = {"run_id": os.environ.get(RUN_ID_VAR), "track": track,
+    # The run id is what seal matches the verdict against. It stays in the environment
+    # and is not written to this file, which any process in the container can read.
+    record = {"track": track,
               "prepare": {"processes": procs, "verifier_dir_cleared": cleared,
                           "tests_removed": tests_removed}}
     _update_integrity(record)
@@ -1002,6 +1028,10 @@ def _main(argv):
     if len(argv) >= 2 and argv[0] == "prepare":
         prepare(argv[1])
         return 0
+    if argv[:1] == ["spared-procs"]:
+        prepared = (_load_integrity() or {}).get("prepare") or {}
+        print(" ".join((prepared.get("processes") or {}).get("spared_procs") or []))
+        return 0
     if argv[:1] == ["stop-agent-code"]:
         stop_agent_code()
         return 0
@@ -1019,7 +1049,8 @@ def _main(argv):
         seal(argv[1], rc)
         return 0
     print("usage: verifier_report.py header <track> | fail <track> <error> | prepare <track> | "
-          "stop-agent-code | harden-git <dir> | seal <track> <grader_exit_code>", file=sys.stderr)
+          "spared-procs | stop-agent-code | harden-git <dir> | seal <track> <grader_exit_code>",
+          file=sys.stderr)
     return 2
 
 

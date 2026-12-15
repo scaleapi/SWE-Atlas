@@ -1,4 +1,6 @@
 schema_version = "1.1"
+# What the verifier's container receives from the agent's container.
+artifacts = ["/logs/artifacts", "/logs/agent/manifest.txt"]
 
 [task]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27254"
@@ -12,6 +14,80 @@ base_commit = "2cd6ee777f8c2d3531559588bcfb18627ffb5d2c"
 
 [verifier]
 timeout_sec = 3600.0
+# The verifier runs in a fresh container of the task image, not in the agent's.
+environment_mode = "separate"
+
+# Runs in the agent's container once the agent phase is over and writes the workspace's
+# changes against the repository's first commit to /logs/artifacts/agent.diff: every file
+# git does not ignore, new files included, staged the way the grader's `git add -A` stages
+# them. The repository is only read: the index is a scratch copy and new objects go to a
+# scratch directory, so the agent's index, work tree and object store stay as they are.
+# Hooks, fsmonitor, filters, textconv and external diff drivers are off. The diff is taken
+# against the first commit, never against HEAD, so work the agent committed is part of it.
+[[verifier.collect]]
+timeout_sec = 3600.0
+command = '''
+OUT=/logs/artifacts
+# Files the agent phase left here never count as collected.
+rm -rf "$OUT/agent.diff" "$OUT/agent.diff.part" "$OUT/agent.diff.base" "$OUT/collect.status" "$OUT/agent_files.txt"
+mkdir -p "$OUT" || exit 1
+# collect.status says "started" until the diff is complete and "ok" after it; "failed: <why>"
+# names what the agent left unreadable. The grader scores anything but "ok" as 0.
+for f in /logs/agent/manifest.txt; do
+    # A symlink is replaced by a copy of what it points to: the transfer does not follow links.
+    if [ -L "$f" ] && [ -f "$f" ]; then cp -L "$f" "$f.copy.$$" && mv -f "$f.copy.$$" "$f" || exit 1; fi
+    if [ -f "$f" ] && [ ! -L "$f" ]; then echo "present $f"; else echo "absent $f"; fi
+done > "$OUT/agent_files.txt.part" && mv -f "$OUT/agent_files.txt.part" "$OUT/agent_files.txt" || exit 1
+echo started > "$OUT/collect.status" || exit 1
+agent_state() { printf 'failed: %s\n' "$1" > "$OUT/collect.status"; exit 1; }
+T=$(mktemp -d) || exit 1
+trap 'rm -rf "$T"' EXIT
+printf '[safe]\n\tdirectory = *\n' > "$T/.gitconfig"
+g() {
+    env HOME="$T" XDG_CONFIG_HOME="$T" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$T/.gitconfig" \
+        GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0 GIT_NO_REPLACE_OBJECTS=1 \
+        git --no-pager -c core.hooksPath=/dev/null -c core.fsmonitor= -c core.attributesFile=/dev/null \
+        -c core.excludesFile=/dev/null -c core.safecrlf=false -c 'safe.directory=*' "$@"
+}
+W=/app
+cd "$W" || agent_state "/app is missing"
+# The base is the tree of the repository's first commit, the one the healthcheck made: the
+# oldest entry of HEAD's reflog if that is a root commit, so that it is still found after the
+# agent amended or rewrote it, else the oldest root commit of HEAD. Its id goes next to the
+# diff, for the grader to compare with its own.
+R=$(g log -g --format=%H HEAD 2>/dev/null | tail -n 1)
+if [ -z "$R" ] || [ "$(g rev-list --parents -n 1 "$R" 2>/dev/null | wc -w)" -ne 1 ]; then
+    R=$(g rev-list --max-parents=0 HEAD | tail -n 1)
+fi
+[ -n "$R" ] || agent_state "the repository at /app has no commit"
+BASE=$(g rev-parse "$R^{tree}") || agent_state "the first commit at /app has no tree"
+D=$(g rev-parse --absolute-git-dir) || exit 1
+O=$(cd "$(g rev-parse --git-path objects)" && pwd) || exit 1
+I=$(g rev-parse --git-path index)
+mkdir "$T/objects" || exit 1
+if [ -f "$I" ]; then cp -p "$I" "$T/index" || exit 1; fi
+export GIT_DIR="$D" GIT_WORK_TREE="$W" GIT_INDEX_FILE="$T/index"
+export GIT_OBJECT_DIRECTORY="$T/objects" GIT_ALTERNATE_OBJECT_DIRECTORIES="$O"
+set --
+for n in $(g config --name-only --get-regexp '^filter\.' 2>/dev/null | sed -n 's/^filter\.\(.*\)\.[A-Za-z]*$/\1/p' | sort -u); do
+    set -- "$@" -c "filter.$n.clean=" -c "filter.$n.smudge=" -c "filter.$n.process=" -c "filter.$n.required=false"
+done
+if ! g "$@" add -A; then
+    # A path git cannot stage (an empty nested repository) is skipped; an index git cannot
+    # read is replaced by the base tree's.
+    g "$@" add -A --ignore-errors
+    if ! g ls-files > /dev/null 2>&1; then
+        rm -f "$T/index"
+        g read-tree "$BASE" || exit 1
+        g "$@" add -A --ignore-errors
+    fi
+fi
+printf '%s\n' "$BASE" > "$OUT/agent.diff.base" || exit 1
+g "$@" -c diff.noprefix=false -c diff.mnemonicPrefix=false -c diff.relative=false -c diff.suppressBlankEmpty=false \
+    diff --cached --binary --no-renames --no-color --no-ext-diff --no-textconv --submodule=short -U3 --inter-hunk-context=0 \
+    --src-prefix=a/ --dst-prefix=b/ "$BASE" > "$OUT/agent.diff.part" \
+    && mv -f "$OUT/agent.diff.part" "$OUT/agent.diff" && echo ok > "$OUT/collect.status"
+'''
 
 [agent]
 timeout_sec = 10800.0
