@@ -293,11 +293,11 @@ digest = "sha256:da96ef5d7c43ed09f8a746837bd79e6796f7ca48245a1e9abaa651caa62dcf6
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27267"
-digest = "sha256:0ebe22d983e8a08a00e930082ce97fee94840144d569f087dbd9296c9db3313a"
+digest = "sha256:d7f0e8f306fdcfd2780169c73f7f034afbfa52e803f05f13f9dd5172cc24ce52"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad27268"
-digest = "sha256:4dd9fedaafd2913384185a0f4f7b2536628a9d8611bc903d7d39a8d7362173f1"
+digest = "sha256:e3e274fca5cb0978feffd2689e4cd1302828bfc77a7b5c8531027a15f27b9947"
 
 [[tasks]]
 name = "scale-ai/tw-6902ef3ab97fe23e2ad2726a"

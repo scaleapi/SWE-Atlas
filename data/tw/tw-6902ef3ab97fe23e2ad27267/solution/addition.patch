@@ -2,7 +2,7 @@ diff --git a/internal/dsync/dsync_test.go b/internal/dsync/dsync_test.go
 index f9517de6e..9af0359d7 100644
 --- a/internal/dsync/dsync_test.go
 +++ b/internal/dsync/dsync_test.go
-@@ -61,6 +61,150 @@ func TestMain(m *testing.M) {
+@@ -61,6 +61,160 @@ func TestMain(m *testing.M) {
  	os.Exit(code)
  }
  
@@ -73,8 +73,13 @@ index f9517de6e..9af0359d7 100644
 +	dm1st.Lock(id, source)
 +	started := time.Now()
 +	var expect time.Duration
++	var wg sync.WaitGroup
++
 +	// Release lock after 10 seconds
++	wg.Add(1)
 +	go func() {
++		defer wg.Done()
++
 +		// TOTAL
 +		time.Sleep(2 * testDrwMutexAcquireTimeout)
 +		// fmt.Println("Unlocking dm1")
@@ -83,16 +88,17 @@ index f9517de6e..9af0359d7 100644
 +	}()
 +	expect += 2 * testDrwMutexAcquireTimeout
 +
-+	var wg sync.WaitGroup
-+	wg.Add(2)
-+
++	wg.Add(1)
 +	go func() {
 +		defer wg.Done()
 +
 +		dm2nd.Lock(id, source)
 +
 +		// Release lock after 10 seconds
++		wg.Add(1)
 +		go func() {
++			defer wg.Done()
++
 +			time.Sleep(2 * testDrwMutexAcquireTimeout)
 +			// fmt.Println("Unlocking dm2")
 +
@@ -108,13 +114,17 @@ index f9517de6e..9af0359d7 100644
 +	}()
 +	expect += 2*testDrwMutexAcquireTimeout + testDrwMutexRefreshCallTimeout
 +
++	wg.Add(1)
 +	go func() {
 +		defer wg.Done()
 +
 +		dm3rd.Lock(id, source)
 +
 +		// Release lock after 10 seconds
++		wg.Add(1)
 +		go func() {
++			defer wg.Done()
++
 +			time.Sleep(2 * testDrwMutexAcquireTimeout)
 +			// fmt.Println("Unlocking dm3")
 +
